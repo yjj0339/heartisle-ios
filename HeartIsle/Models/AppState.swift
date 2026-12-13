@@ -35,25 +35,28 @@ struct AppState: Codable {
     var entries: [MoodEntry]
     var settings: Settings
     var lastBackupAt: Date?
+    var seenAchievements: [String]
 
     init(schemaVersion: Int = 1,
          lastSavedAppVersion: String = "",
          profileName: String = "",
          entries: [MoodEntry] = [],
          settings: Settings = Settings(),
-         lastBackupAt: Date? = nil) {
+         lastBackupAt: Date? = nil,
+         seenAchievements: [String] = []) {
         self.schemaVersion = schemaVersion
         self.lastSavedAppVersion = lastSavedAppVersion
         self.profileName = profileName
         self.entries = entries
         self.settings = settings
         self.lastBackupAt = lastBackupAt
+        self.seenAchievements = seenAchievements
     }
 }
 
 extension AppState {
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, lastSavedAppVersion, profileName, entries, settings, lastBackupAt
+        case schemaVersion, lastSavedAppVersion, profileName, entries, settings, lastBackupAt, seenAchievements
     }
 
     init(from decoder: Decoder) throws {
@@ -64,6 +67,7 @@ extension AppState {
         entries = try c.decodeIfPresent([MoodEntry].self, forKey: .entries) ?? []
         settings = try c.decodeIfPresent(Settings.self, forKey: .settings) ?? Settings()
         lastBackupAt = try c.decodeIfPresent(Date.self, forKey: .lastBackupAt)
+        seenAchievements = try c.decodeIfPresent([String].self, forKey: .seenAchievements) ?? []
     }
 }
 

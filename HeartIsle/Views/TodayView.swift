@@ -12,6 +12,8 @@ struct TodayView: View {
     @State private var detailEntry: MoodEntry?
     @State private var didPrefill = false
     @State private var showBreathe = false
+    @State private var showIsland = false
+    @State private var unlockToast: Achievement?
 
     private let tagPool = ["工作", "学习", "家人", "朋友", "运动", "天气", "美食", "夜晚", "独处", "散步"]
 
@@ -25,6 +27,7 @@ struct TodayView: View {
                         hero
                         breatheStrip
                         composeCard
+                        echoCard
                         todaySection
                     }
                     .padding(.horizontal, 20)
@@ -35,6 +38,9 @@ struct TodayView: View {
                 if showToast {
                     toast
                 }
+                if unlockToast != nil {
+                    achievementToast
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -44,9 +50,18 @@ struct TodayView: View {
         .sheet(isPresented: $showBreathe) {
             BreatheView()
         }
+        .sheet(isPresented: $showIsland) {
+            IslandDetailView()
+        }
         .sensoryFeedback(.selection, trigger: selectedMood)
         .sensoryFeedback(.success, trigger: savePulse)
-        .onAppear(perform: prefillIfNeeded)
+        .onAppear {
+            prefillIfNeeded()
+            checkAchievements()
+        }
+        .onChange(of: store.state.entries.count) { _, _ in
+            checkAchievements()
+        }
     }
 
     // MARK: - 顶部
@@ -77,30 +92,27 @@ struct TodayView: View {
     }
 
     private var hero: some View {
-        ZStack {
-            AuraOrb(palette: activeMood.palette, size: 214)
-            VStack(spacing: 4) {
-                if selectedMood == nil && todayPrimaryMood == nil {
-                    Text("今天的心情")
-                        .font(.system(size: 23, weight: .bold, design: .rounded))
-                    Text("选一个最接近的，放上小岛")
-                        .font(.system(size: 12, design: .rounded))
-                        .opacity(0.85)
-                } else {
-                    Image(systemName: activeMood.symbol)
-                        .font(.system(size: 28, weight: .semibold))
-                    Text(activeMood.label)
-                        .font(.system(size: 25, weight: .bold, design: .rounded))
-                    Text(selectedMood?.poem ?? activeMood.insightLine)
-                        .font(.system(size: 12, design: .rounded))
-                        .opacity(0.9)
+        let island = IslandState.compute(entries: store.state.entries, stats: store.stats)
+        return VStack(spacing: 6) {
+            IslandSceneView(state: island, height: 220)
+                .onTapGesture {
+                    Haptics.impact()
+                    showIsland = true
                 }
+            if let mood = selectedMood ?? todayPrimaryMood {
+                HStack(spacing: 4) {
+                    Image(systemName: mood.symbol)
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(mood.label)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                }
+                .foregroundStyle(mood.color)
+            } else {
+                Text("岛上还没有今天的讯号")
+                    .font(.system(size: 12, design: .rounded))
+                    .foregroundStyle(Theme.textSecondary)
             }
-            .foregroundStyle(Color(hex: 0x0B1026))
-            .shadow(color: .white.opacity(0.35), radius: 10)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
     }
 
     // MARK: - 记录卡片
@@ -169,7 +181,7 @@ struct TodayView: View {
                     HStack(spacing: 5) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 10, weight: .semibold))
-                        Text("今日一问 · \(DailyPrompt.prompt(for: Date()))")
+                        Text("今日一问 · \(DailyPrompt.prompt(for: Date(), mood: activeMood))")
                             .lineLimit(1)
                     }
                     .font(.system(size: 11, design: .rounded))
@@ -251,6 +263,88 @@ struct TodayView: View {
         }
     }
 
+    private var echoCard: some View {
+        Group {
+            if let echo = echoEntry {
+                Button {
+                    Haptics.impact()
+                    detailEntry = echo.entry
+                } label: {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle()
+                                .fill(Theme.gold.opacity(0.12))
+                                .frame(width: 38, height: 38)
+                            Image(systemName: "clock.arrow.2.circlepath")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(Theme.gold)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("那天的你")
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
+                                .foregroundStyle(Theme.gold)
+                            Text("\(echo.days) 天前 · \(echo.entry.mood.label) · \(echo.entry.displayTitle)")
+                                .font(.system(size: 12, design: .rounded))
+                                .foregroundStyle(Theme.textSecondary)
+                                .lineLimit(1)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.textSecondary.opacity(0.5))
+                    }
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.tileFill))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var echoEntry: (days: Int, entry: MoodEntry)? {
+        let cal = Calendar.current
+        let now = Date()
+        for target in [365, 30, 7] {
+            guard let anchor = cal.date(byAdding: .day, value: -target, to: now) else { continue }
+            let window: TimeInterval = 2 * 86400
+            if let match = store.state.entries.min(by: {
+                abs($0.createdAt.timeIntervalSince(anchor)) < abs($1.createdAt.timeIntervalSince(anchor))
+            }), abs(match.createdAt.timeIntervalSince(anchor)) < window {
+                return (target, match)
+            }
+        }
+        return nil
+    }
+
+    private var achievementToast: some View {
+        Group {
+            if let toast = unlockToast {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 8) {
+                        Image(systemName: toast.symbol)
+                            .font(.system(size: 15))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("点亮新星章")
+                                .font(.system(size: 10, weight: .medium, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.85))
+                            Text(toast.title)
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .foregroundStyle(Color.white)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Capsule().fill(Theme.gold))
+                    .shadow(color: Theme.gold.opacity(0.4), radius: 12, y: 4)
+                    .padding(.bottom, 20)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+    }
+
     // MARK: - 动作
 
     private func save() {
@@ -281,6 +375,29 @@ struct TodayView: View {
         intensity = 4
         note = "夜里散步回来，风是软的，想把这一刻收进口袋。"
         selectedTags = ["夜晚", "散步"]
+    }
+
+    private func checkAchievements() {
+        let island = IslandState.compute(entries: store.state.entries, stats: store.stats)
+        let unlocked = Achievement.computeUnlocked(entries: store.state.entries, stats: store.stats, island: island)
+        let seen = Set(store.state.seenAchievements)
+
+        if seen.isEmpty && !unlocked.isEmpty {
+            store.markAchievementsSeen(unlocked.map(\.id))
+            return
+        }
+
+        guard let new = unlocked.first(where: { !seen.contains($0.id) }) else { return }
+        withAnimation(.snappy(duration: 0.3)) {
+            unlockToast = new
+        }
+        store.markAchievementsSeen([new.id])
+        Task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            withAnimation(.easeOut(duration: 0.25)) {
+                unlockToast = nil
+            }
+        }
     }
 }
 

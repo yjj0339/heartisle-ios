@@ -355,4 +355,12 @@ final class IslandStore: ObservableObject {
         state.lastBackupAt = Date()
         saveNow()
     }
+
+    func markAchievementsSeen(_ ids: [String]) {
+        let existing = Set(state.seenAchievements)
+        let added = ids.filter { !existing.contains($0) }
+        guard !added.isEmpty else { return }
+        state.seenAchievements.append(contentsOf: added)
+        saveNow()
+    }
 }

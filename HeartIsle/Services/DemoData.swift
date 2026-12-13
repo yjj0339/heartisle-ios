@@ -15,11 +15,19 @@ enum DemoData {
             let count = Int.random(in: 0..<10, using: &rng) < 3 ? 2 : 1
             for _ in 0..<count {
                 let mood = pickMood(&rng)
-                let hour = Int.random(in: 8...22, using: &rng)
+                let hour = Int.random(in: 6...23, using: &rng)
                 let minute = Int.random(in: 0...59, using: &rng)
                 let date = cal.date(byAdding: .minute, value: hour * 60 + minute, to: day) ?? day
                 entries.append(makeEntry(mood: mood, date: date, rng: &rng, recent: &recentNotes))
             }
+        }
+
+        // 正念 entries for breather achievement
+        for (offset, hour) in [(45, 7), (30, 21), (15, 8)] {
+            guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { continue }
+            let date = cal.date(byAdding: .minute, value: hour * 60 + 30, to: day) ?? day
+            entries.append(MoodEntry(createdAt: date, mood: .calm, intensity: 4,
+                                     note: "跟着呼吸练习走了一分钟，心慢慢稳下来了。", tags: ["正念"]))
         }
 
         let joyDate = cal.date(byAdding: .minute, value: 9 * 60 + 12, to: today) ?? today

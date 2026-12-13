@@ -183,9 +183,9 @@ struct MonthCalendarCard: View {
                         dayCell(day)
                     }
                 }
-                if let selectedDay {
+                if let picked = selectedDay {
                     HStack {
-                        Text("\(CN.fullDate.string(from: selectedDay)) 的记录")
+                        Text("\(CN.fullDate.string(from: picked)) 的记录")
                             .font(.system(size: 12, design: .rounded))
                             .foregroundStyle(Theme.textSecondary)
                         Spacer()

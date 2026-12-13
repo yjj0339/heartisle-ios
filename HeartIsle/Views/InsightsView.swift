@@ -7,6 +7,7 @@ struct InsightsView: View {
     @State private var insight: InsightResult?
     @State private var generating = false
     @State private var showShareCard = false
+    @State private var observations: [Observation] = []
 
     private var stats: MoodStats { store.stats }
 
@@ -19,6 +20,7 @@ struct InsightsView: View {
                         header
                         statRow
                         insightCard
+                        patternCard
                         trendCard
                         donutCard
                         tagCard
@@ -33,6 +35,7 @@ struct InsightsView: View {
         }
         .task {
             await generate()
+            observations = PatternEngine.observations(store.state.entries)
         }
         .sheet(isPresented: $showShareCard) {
             ShareCardView()
@@ -106,6 +109,40 @@ struct InsightsView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .lineSpacing(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private var patternCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeader(title: "心屿懂你", subtitle: "用得越久，看得越清楚")
+                if observations.isEmpty {
+                    Text("再记几天，心屿就能看出你的节奏。")
+                        .font(.system(size: 13, design: .rounded))
+                        .foregroundStyle(Theme.textSecondary)
+                } else {
+                    ForEach(observations) { obs in
+                        HStack(alignment: .top, spacing: 10) {
+                            ZStack {
+                                Circle()
+                                    .fill(Theme.mint.opacity(0.1))
+                                    .frame(width: 30, height: 30)
+                                Image(systemName: obs.icon)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.mint)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(obs.title)
+                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .foregroundStyle(Theme.textPrimary)
+                                Text(obs.text)
+                                    .font(.system(size: 12, design: .rounded))
+                                    .foregroundStyle(Theme.textSecondary)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

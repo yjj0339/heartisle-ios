@@ -40,7 +40,7 @@ struct ShareCardView: View {
                     }
                     card
                     if let imageURL {
-                        ShareLink(item: imageURL, preview: SharePreview(title: Text("心屿月卡"), image: Image(uiImage: UIImage(contentsOfFile: imageURL.path) ?? UIImage()))) {
+                        ShareLink(item: imageURL, preview: SharePreview(Text("心屿月卡"), image: Image(uiImage: UIImage(contentsOfFile: imageURL.path) ?? UIImage()))) {
                             Text("分享或保存这张月卡")
                         }
                         .buttonStyle(GlowButtonStyle())

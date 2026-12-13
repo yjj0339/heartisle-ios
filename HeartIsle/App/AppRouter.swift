@@ -11,6 +11,7 @@ enum DemoScreen: String {
     case entry
     case breathe
     case sharecard
+    case island
 }
 
 enum LaunchConfig {

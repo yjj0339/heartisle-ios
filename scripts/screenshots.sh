@@ -14,7 +14,7 @@ xcrun simctl status_bar "$UDID" override \
 xcrun simctl install "$UDID" "$APP"
 mkdir -p "$OUT"
 
-for screen in today ocean insights review settings recovery onboarding entry breathe sharecard; do
+for screen in today island ocean insights review settings recovery onboarding entry breathe sharecard; do
   xcrun simctl terminate "$UDID" com.heartisle.app >/dev/null 2>&1 || true
   xcrun simctl launch "$UDID" com.heartisle.app -uiDemo 1 -screen "$screen" >/dev/null
   sleep 6
