@@ -11,6 +11,7 @@ struct IslandState {
     let starCount: Int
     let auroraIntensity: Double
     let weather: IslandWeather
+    let expression: CompanionExpression
 
     enum IslandWeather: String {
         case sunny, cloudy, drizzle, starryNight
@@ -69,7 +70,8 @@ struct IslandState {
                            hasBoat: hasBoat,
                            starCount: starCount,
                            auroraIntensity: auroraIntensity,
-                           weather: weather)
+                           weather: weather,
+                           expression: Companion.expression(entries: entries))
     }
 }
 

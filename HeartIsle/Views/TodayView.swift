@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var showBreathe = false
     @State private var showIsland = false
     @State private var unlockToast: Achievement?
+    @State private var lineIndex = 0
 
     private let tagPool = ["工作", "学习", "家人", "朋友", "运动", "天气", "美食", "夜晚", "独处", "散步"]
 
@@ -25,6 +26,7 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         header
                         hero
+                        companionCard
                         breatheStrip
                         composeCard
                         echoCard
@@ -91,10 +93,13 @@ struct TodayView: View {
         store.todayEntries.first?.mood
     }
 
+    private var islandState: IslandState {
+        IslandState.compute(entries: store.state.entries, stats: store.stats)
+    }
+
     private var hero: some View {
-        let island = IslandState.compute(entries: store.state.entries, stats: store.stats)
-        return VStack(spacing: 6) {
-            IslandSceneView(state: island, height: 220)
+        VStack(spacing: 6) {
+            IslandSceneView(state: islandState, height: 220)
                 .onTapGesture {
                     Haptics.impact()
                     showIsland = true
@@ -113,6 +118,42 @@ struct TodayView: View {
                     .foregroundStyle(Theme.textSecondary)
             }
         }
+    }
+
+    private var companionCard: some View {
+        let lines = Companion.lines(entries: store.state.entries, stats: store.stats, island: islandState)
+        let current = lines.isEmpty ? "……" : lines[min(lineIndex, lines.count - 1)]
+        return Button {
+            Haptics.impact()
+            withAnimation(.snappy(duration: 0.2)) {
+                lineIndex = (lineIndex + 1) % max(lines.count, 1)
+            }
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "quote.bubble.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.violet)
+                    .padding(.top, 1)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("小屿说")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Theme.violet)
+                    Text(current)
+                        .font(.system(size: 14, design: .rounded))
+                        .foregroundStyle(Theme.textPrimary)
+                        .lineSpacing(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textSecondary.opacity(0.5))
+                    .padding(.top, 4)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.tileFill))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - 记录卡片

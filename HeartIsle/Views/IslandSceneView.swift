@@ -46,6 +46,7 @@ struct IslandSceneView: View {
         drawSea(ctx: ctx, size: size, seaLine: seaLine)
         drawIsland(ctx: ctx, size: size, seaLine: seaLine)
         drawTrees(ctx: ctx, size: size, seaLine: seaLine)
+        drawCompanion(ctx: ctx, size: size, seaLine: seaLine, t: t)
         drawLanterns(ctx: ctx, size: size, seaLine: seaLine, t: t)
         drawLighthouse(ctx: ctx, size: size, seaLine: seaLine, t: t)
         drawBoat(ctx: ctx, size: size, seaLine: seaLine, t: t)
@@ -206,6 +207,86 @@ struct IslandSceneView: View {
             ctx.fill(Circle().path(in: CGRect(x: tx - canopyR, y: ty - trunkH - canopyR,
                                                width: canopyR * 2, height: canopyR * 2)),
                      with: .color(canopyColors[i % canopyColors.count]))
+        }
+    }
+
+    private func drawCompanion(ctx: GraphicsContext, size: CGSize, seaLine: CGFloat, t: TimeInterval) {
+        let bob = sin(CGFloat(t * 1.8)) * 1.6
+        let cx = size.width * 0.40
+        let cy = seaLine - size.height * 0.13 + bob
+        let bodyW: CGFloat = 22
+        let bodyH: CGFloat = 19
+
+        ctx.fill(Ellipse().path(in: CGRect(x: cx - 10, y: cy + bodyH / 2 + 1, width: 20, height: 4)),
+                 with: .color(Theme.ink.opacity(0.07)))
+
+        let tint: Color
+        switch state.expression {
+        case .happy, .spark: tint = Color(hex: 0xFFF3D6)
+        case .calm: tint = Color(hex: 0xF2FBF7)
+        case .sleepy: tint = Color(hex: 0xF4F2FA)
+        case .low: tint = Color(hex: 0xF0F3F8)
+        case .uneasy: tint = Color(hex: 0xFDF1F4)
+        }
+        let bodyRect = CGRect(x: cx - bodyW / 2, y: cy - bodyH / 2, width: bodyW, height: bodyH)
+        ctx.fill(Ellipse().path(in: bodyRect), with: .color(tint))
+        ctx.stroke(Ellipse().path(in: bodyRect), with: .color(Theme.ink.opacity(0.12)), lineWidth: 1)
+
+        var tuft = Path()
+        tuft.move(to: CGPoint(x: cx, y: cy - bodyH / 2 + 1))
+        tuft.addQuadCurve(to: CGPoint(x: cx + 4, y: cy - bodyH / 2 - 5),
+                          control: CGPoint(x: cx + 1, y: cy - bodyH / 2 - 4))
+        ctx.stroke(tuft, with: .color(Theme.ink.opacity(0.22)), lineWidth: 1.6)
+
+        var beak = Path()
+        beak.move(to: CGPoint(x: cx + 2, y: cy + 1))
+        beak.addLine(to: CGPoint(x: cx + 8, y: cy + 3))
+        beak.addLine(to: CGPoint(x: cx + 2, y: cy + 5))
+        beak.closeSubpath()
+        ctx.fill(beak, with: .color(Theme.gold))
+
+        let eyeL = CGPoint(x: cx - 4, y: cy - 2)
+        let eyeR = CGPoint(x: cx + 3, y: cy - 2)
+        switch state.expression {
+        case .happy, .spark:
+            for e in [eyeL, eyeR] {
+                var arc = Path()
+                arc.move(to: CGPoint(x: e.x - 2, y: e.y + 1))
+                arc.addQuadCurve(to: CGPoint(x: e.x + 2, y: e.y + 1), control: CGPoint(x: e.x, y: e.y - 2.5))
+                ctx.stroke(arc, with: .color(Theme.ink.opacity(0.7)), lineWidth: 1.4)
+            }
+        case .calm:
+            for e in [eyeL, eyeR] {
+                ctx.fill(Circle().path(in: CGRect(x: e.x - 1.2, y: e.y - 1.2, width: 2.4, height: 2.4)),
+                         with: .color(Theme.ink.opacity(0.72)))
+            }
+        case .sleepy:
+            for e in [eyeL, eyeR] {
+                var line = Path()
+                line.move(to: CGPoint(x: e.x - 2, y: e.y))
+                line.addLine(to: CGPoint(x: e.x + 2, y: e.y))
+                ctx.stroke(line, with: .color(Theme.ink.opacity(0.55)), lineWidth: 1.4)
+            }
+            ctx.draw(Text("z").font(.system(size: 8, weight: .bold, design: .rounded))
+                        .foregroundColor(Theme.textSecondary.opacity(0.6)),
+                     at: CGPoint(x: cx + 14, y: cy - 13))
+        case .low:
+            for e in [eyeL, eyeR] {
+                var droop = Path()
+                droop.move(to: CGPoint(x: e.x - 2, y: e.y - 1))
+                droop.addQuadCurve(to: CGPoint(x: e.x + 2, y: e.y - 1), control: CGPoint(x: e.x, y: e.y + 1.5))
+                ctx.stroke(droop, with: .color(Theme.ink.opacity(0.6)), lineWidth: 1.4)
+            }
+        case .uneasy:
+            for e in [eyeL, eyeR] {
+                let r: CGFloat = 2.4
+                ctx.fill(Circle().path(in: CGRect(x: e.x - r, y: e.y - r, width: r * 2, height: r * 2)),
+                         with: .color(Color.white))
+                ctx.stroke(Circle().path(in: CGRect(x: e.x - r, y: e.y - r, width: r * 2, height: r * 2)),
+                           with: .color(Theme.ink.opacity(0.5)), lineWidth: 0.8)
+                ctx.fill(Circle().path(in: CGRect(x: e.x - 1, y: e.y - 1, width: 2, height: 2)),
+                         with: .color(Theme.ink.opacity(0.8)))
+            }
         }
     }
 

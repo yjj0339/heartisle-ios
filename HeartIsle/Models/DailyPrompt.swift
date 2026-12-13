@@ -77,13 +77,9 @@ enum DailyPrompt {
     }
 
     static func prompt(for date: Date, mood: Mood? = nil) -> String {
-        let source = mood != nil ? pool(for: mood) : generalPrompts
+        let source = pool(for: mood)
         let day = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1
         let year = Calendar.current.component(.year, from: date)
         return source[(day + year) % source.count]
-    }
-
-    static func prompt(for date: Date) -> String {
-        prompt(for: date, mood: nil)
     }
 }
