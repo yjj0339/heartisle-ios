@@ -318,6 +318,13 @@ final class IslandStore: ObservableObject {
         saveNow()
     }
 
+    func addEntry(mood: Mood, intensity: Int, note: String, tags: [String], date: Date) {
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let entry = MoodEntry(createdAt: date, mood: mood, intensity: intensity, note: trimmed, tags: tags)
+        state.entries.append(entry)
+        saveNow()
+    }
+
     func updateEntry(_ entry: MoodEntry) {
         guard let index = state.entries.firstIndex(where: { $0.id == entry.id }) else { return }
         state.entries[index] = entry

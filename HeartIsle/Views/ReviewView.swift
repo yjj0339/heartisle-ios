@@ -6,6 +6,11 @@ struct MonthGroup: Identifiable {
     let entries: [MoodEntry]
 }
 
+struct BackfillTarget: Identifiable {
+    let id = UUID()
+    let day: Date
+}
+
 struct ReviewView: View {
     @EnvironmentObject private var store: IslandStore
 
@@ -13,6 +18,7 @@ struct ReviewView: View {
     @State private var detailEntry: MoodEntry?
     @State private var monthAnchor = Date()
     @State private var selectedDay: Date?
+    @State private var backfillTarget: BackfillTarget?
 
     var body: some View {
         NavigationStack {
@@ -25,6 +31,14 @@ struct ReviewView: View {
         }
         .sheet(item: $detailEntry) { entry in
             EntryDetailView(entryID: entry.id)
+        }
+        .sheet(item: $backfillTarget) { target in
+            RetroComposeView(day: target.day)
+        }
+        .onAppear {
+            guard store.isDemo, selectedDay == nil,
+                  let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { return }
+            selectedDay = yesterday
         }
     }
 
@@ -43,7 +57,10 @@ struct ReviewView: View {
                 Section {
                     MonthCalendarCard(anchor: $monthAnchor,
                                       selectedDay: $selectedDay,
-                                      summaries: summaryByDay)
+                                      summaries: summaryByDay,
+                                      onBackfill: { day in
+                                          backfillTarget = BackfillTarget(day: day)
+                                      })
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
@@ -123,6 +140,7 @@ struct MonthCalendarCard: View {
     @Binding var anchor: Date
     @Binding var selectedDay: Date?
     let summaries: [String: DaySummary]
+    var onBackfill: ((Date) -> Void)? = nil
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -189,6 +207,14 @@ struct MonthCalendarCard: View {
                             .font(.system(size: 12, design: .rounded))
                             .foregroundStyle(Theme.textSecondary)
                         Spacer()
+                        if calendar.startOfDay(for: picked) < calendar.startOfDay(for: Date()) {
+                            Button("补记这一天") {
+                                Haptics.impact()
+                                onBackfill?(picked)
+                            }
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .foregroundStyle(Theme.gold)
+                        }
                         Button("显示整月") {
                             withAnimation(.snappy(duration: 0.2)) {
                                 selectedDay = nil
@@ -196,6 +222,7 @@ struct MonthCalendarCard: View {
                         }
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(Theme.mint)
+                        .padding(.leading, 10)
                     }
                 }
             }

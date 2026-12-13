@@ -12,6 +12,8 @@ enum DemoScreen: String {
     case breathe
     case sharecard
     case island
+    case islandnight
+    case backfill
 }
 
 enum LaunchConfig {

@@ -1,5 +1,18 @@
 import Foundation
 
+enum DayPhase: String {
+    case dawn, day, dusk, night
+
+    var label: String {
+        switch self {
+        case .dawn: return "清晨"
+        case .day: return "白天"
+        case .dusk: return "黄昏"
+        case .night: return "夜里"
+        }
+    }
+}
+
 struct IslandState {
     let level: Int
     let xp: Int
@@ -12,6 +25,7 @@ struct IslandState {
     let auroraIntensity: Double
     let weather: IslandWeather
     let expression: CompanionExpression
+    let phase: DayPhase
 
     enum IslandWeather: String {
         case sunny, cloudy, drizzle, starryNight
@@ -35,7 +49,7 @@ struct IslandState {
         }
     }
 
-    static func compute(entries: [MoodEntry], stats: MoodStats) -> IslandState {
+    static func compute(entries: [MoodEntry], stats: MoodStats, hourOverride: Int? = nil) -> IslandState {
         let breatheCount = entries.filter { $0.tags.contains("正念") }.count
         let xp = entries.count * 10 + stats.longestStreak * 5 + breatheCount * 5
         let level = max(1, Int(sqrt(Double(xp) / 60.0)) + 1)
@@ -61,6 +75,13 @@ struct IslandState {
         else if avg >= 1.5 { weather = .drizzle }
         else { weather = .starryNight }
 
+        let hour = hourOverride ?? cal.component(.hour, from: Date())
+        let phase: DayPhase
+        if hour >= 5 && hour < 8 { phase = .dawn }
+        else if hour >= 8 && hour < 17 { phase = .day }
+        else if hour >= 17 && hour < 20 { phase = .dusk }
+        else { phase = .night }
+
         return IslandState(level: level,
                            xp: xp,
                            xpProgress: progress.clamped(to: 0...1),
@@ -71,7 +92,8 @@ struct IslandState {
                            starCount: starCount,
                            auroraIntensity: auroraIntensity,
                            weather: weather,
-                           expression: Companion.expression(entries: entries))
+                           expression: Companion.expression(entries: entries),
+                           phase: phase)
     }
 }
 

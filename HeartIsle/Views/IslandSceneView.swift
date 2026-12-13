@@ -23,15 +23,28 @@ struct IslandSceneView: View {
 
     private var badge: some View {
         HStack(spacing: 5) {
-            Image(systemName: state.weather.symbol)
+            Image(systemName: badgeSymbol)
                 .font(.system(size: 10))
-            Text("Lv.\(state.level) · \(state.weather.label)")
+            Text("Lv.\(state.level) · \(badgeLabel)")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
         }
         .foregroundStyle(Theme.textPrimary.opacity(0.8))
         .padding(.horizontal, 9)
         .padding(.vertical, 4)
         .background(Capsule().fill(.ultraThinMaterial))
+    }
+
+    private var badgeSymbol: String {
+        switch state.phase {
+        case .dawn: return "sunrise.fill"
+        case .dusk: return "sunset.fill"
+        case .night: return "moon.stars.fill"
+        case .day: return state.weather.symbol
+        }
+    }
+
+    private var badgeLabel: String {
+        state.phase == .day ? state.weather.label : state.phase.label
     }
 
     // MARK: - Scene
@@ -41,12 +54,14 @@ struct IslandSceneView: View {
         drawSky(ctx: ctx, size: size, seaLine: seaLine)
         drawAurora(ctx: ctx, size: size, t: t)
         drawStars(ctx: ctx, size: size, seaLine: seaLine)
+        drawShootingStar(ctx: ctx, size: size, t: t)
         drawSunMoon(ctx: ctx, size: size)
         drawClouds(ctx: ctx, size: size, t: t)
         drawSea(ctx: ctx, size: size, seaLine: seaLine)
         drawIsland(ctx: ctx, size: size, seaLine: seaLine)
         drawTrees(ctx: ctx, size: size, seaLine: seaLine)
         drawCompanion(ctx: ctx, size: size, seaLine: seaLine, t: t)
+        drawFireflies(ctx: ctx, size: size, seaLine: seaLine, t: t)
         drawLanterns(ctx: ctx, size: size, seaLine: seaLine, t: t)
         drawLighthouse(ctx: ctx, size: size, seaLine: seaLine, t: t)
         drawBoat(ctx: ctx, size: size, seaLine: seaLine, t: t)
@@ -57,11 +72,20 @@ struct IslandSceneView: View {
 
     private func drawSky(ctx: GraphicsContext, size: CGSize, seaLine: CGFloat) {
         let colors: [Color]
-        switch state.weather {
-        case .sunny:       colors = [Color(hex: 0xF8FAFD), Color(hex: 0xFDF8E8)]
-        case .cloudy:      colors = [Color(hex: 0xF2F5FA), Color(hex: 0xE8ECF4)]
-        case .drizzle:     colors = [Color(hex: 0xEEF2F8), Color(hex: 0xE6EAF4)]
-        case .starryNight: colors = [Color(hex: 0xE8EEF8), Color(hex: 0xE6DFF6)]
+        switch state.phase {
+        case .dawn:
+            colors = [Color(hex: 0xFDF7EE), Color(hex: 0xFAE9E2)]
+        case .dusk:
+            colors = [Color(hex: 0xF9EDE4), Color(hex: 0xEDE3F2)]
+        case .night:
+            colors = [Color(hex: 0xE9E9F8), Color(hex: 0xDFDAF0)]
+        case .day:
+            switch state.weather {
+            case .sunny:       colors = [Color(hex: 0xF8FAFD), Color(hex: 0xFDF8E8)]
+            case .cloudy:      colors = [Color(hex: 0xF2F5FA), Color(hex: 0xE8ECF4)]
+            case .drizzle:     colors = [Color(hex: 0xEEF2F8), Color(hex: 0xE6EAF4)]
+            case .starryNight: colors = [Color(hex: 0xE8EEF8), Color(hex: 0xE6DFF6)]
+            }
         }
         ctx.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: seaLine)),
                  with: .linearGradient(Gradient(colors: colors),
@@ -71,27 +95,59 @@ struct IslandSceneView: View {
 
     private func drawSunMoon(ctx: GraphicsContext, size: CGSize) {
         let cx = size.width * 0.84
-        let cy = size.height * 0.18
-        switch state.weather {
-        case .sunny:
-            ctx.drawLayer { layer in
-                layer.addFilter(.blur(radius: 8))
-                layer.fill(Circle().path(in: CGRect(x: cx - 14, y: cy - 14, width: 28, height: 28)),
-                           with: .color(Color(hex: 0xFFD54F).opacity(0.28)))
-            }
-            ctx.fill(Circle().path(in: CGRect(x: cx - 11, y: cy - 11, width: 22, height: 22)),
-                     with: .color(Color(hex: 0xFFD54F)))
-        case .cloudy, .drizzle:
-            ctx.fill(Circle().path(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)),
-                     with: .color(Color(hex: 0xFFE082).opacity(0.42)))
-        case .starryNight:
+        switch state.phase {
+        case .night:
+            let cy = size.height * 0.16
             ctx.drawLayer { layer in
                 layer.addFilter(.blur(radius: 6))
-                layer.fill(Circle().path(in: CGRect(x: cx - 12, y: cy - 12, width: 24, height: 24)),
-                           with: .color(Color.white.opacity(0.18)))
+                layer.fill(Circle().path(in: CGRect(x: cx - 13, y: cy - 13, width: 26, height: 26)),
+                           with: .color(Color.white.opacity(0.22)))
             }
             ctx.fill(Circle().path(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)),
-                     with: .color(Color(hex: 0xE8EAF0)))
+                     with: .color(Color(hex: 0xEFEFF6)))
+            ctx.stroke(Circle().path(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)),
+                       with: .color(Color.white.opacity(0.7)), lineWidth: 0.8)
+        case .dawn:
+            let cy = size.height * 0.26
+            ctx.drawLayer { layer in
+                layer.addFilter(.blur(radius: 9))
+                layer.fill(Circle().path(in: CGRect(x: cx - 14, y: cy - 14, width: 28, height: 28)),
+                           with: .color(Color(hex: 0xFFD9A0).opacity(0.35)))
+            }
+            ctx.fill(Circle().path(in: CGRect(x: cx - 8, y: cy - 8, width: 16, height: 16)),
+                     with: .color(Color(hex: 0xFFE3B0)))
+        case .dusk:
+            let cy = size.height * 0.30
+            ctx.drawLayer { layer in
+                layer.addFilter(.blur(radius: 10))
+                layer.fill(Circle().path(in: CGRect(x: cx - 15, y: cy - 15, width: 30, height: 30)),
+                           with: .color(Color(hex: 0xF4A76A).opacity(0.38)))
+            }
+            ctx.fill(Circle().path(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)),
+                     with: .color(Color(hex: 0xF2B27A)))
+        case .day:
+            let cy = size.height * 0.18
+            switch state.weather {
+            case .sunny:
+                ctx.drawLayer { layer in
+                    layer.addFilter(.blur(radius: 8))
+                    layer.fill(Circle().path(in: CGRect(x: cx - 14, y: cy - 14, width: 28, height: 28)),
+                               with: .color(Color(hex: 0xFFD54F).opacity(0.28)))
+                }
+                ctx.fill(Circle().path(in: CGRect(x: cx - 11, y: cy - 11, width: 22, height: 22)),
+                         with: .color(Color(hex: 0xFFD54F)))
+            case .cloudy, .drizzle:
+                ctx.fill(Circle().path(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)),
+                         with: .color(Color(hex: 0xFFE082).opacity(0.42)))
+            case .starryNight:
+                ctx.drawLayer { layer in
+                    layer.addFilter(.blur(radius: 6))
+                    layer.fill(Circle().path(in: CGRect(x: cx - 12, y: cy - 12, width: 24, height: 24)),
+                               with: .color(Color.white.opacity(0.18)))
+                }
+                ctx.fill(Circle().path(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18)),
+                         with: .color(Color(hex: 0xE8EAF0)))
+            }
         }
     }
 
@@ -110,7 +166,13 @@ struct IslandSceneView: View {
     }
 
     private func drawStars(ctx: GraphicsContext, size: CGSize, seaLine: CGFloat) {
-        let count = state.weather == .starryNight ? 14 : state.starCount
+        let count: Int
+        switch state.phase {
+        case .night: count = 16
+        case .dusk: count = 6
+        case .dawn: count = 3
+        case .day: count = state.weather == .starryNight ? 14 : state.starCount
+        }
         guard count > 0 else { return }
         var rng = SeededGenerator(seed: 42)
         for _ in 0..<count {
@@ -120,7 +182,44 @@ struct IslandSceneView: View {
             let sy = CGFloat(v) * seaLine * 0.65
             let sr: CGFloat = 1.0 + CGFloat(rng.next() % 3) * 0.4
             ctx.fill(Circle().path(in: CGRect(x: sx - sr, y: sy - sr, width: sr * 2, height: sr * 2)),
-                     with: .color(Color(hex: 0xFFD54F).opacity(0.6)))
+                     with: .color(Color(hex: 0xFFD54F).opacity(state.phase == .night ? 0.75 : 0.6)))
+        }
+    }
+
+    private func drawShootingStar(ctx: GraphicsContext, size: CGSize, t: TimeInterval) {
+        guard state.phase == .night else { return }
+        let cycle = CGFloat(t.truncatingRemainder(dividingBy: 9))
+        guard cycle < 0.8 else { return }
+        let progress = cycle / 0.8
+        let x = size.width * 0.78 - progress * size.width * 0.38
+        let y = size.height * 0.08 + progress * size.height * 0.14
+        var streak = Path()
+        streak.move(to: CGPoint(x: x, y: y))
+        streak.addLine(to: CGPoint(x: x + 28, y: y - 11))
+        ctx.stroke(streak,
+                   with: .linearGradient(Gradient(colors: [Color.white.opacity(0), Color.white.opacity(0.85)]),
+                                         startPoint: CGPoint(x: x, y: y),
+                                         endPoint: CGPoint(x: x + 28, y: y - 11)),
+                   style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+    }
+
+    private func drawFireflies(ctx: GraphicsContext, size: CGSize, seaLine: CGFloat, t: TimeInterval) {
+        guard state.phase == .night || state.phase == .dusk else { return }
+        var rng = SeededGenerator(seed: 11)
+        for i in 0..<7 {
+            let u = Double(rng.next()) / Double(UInt64.max)
+            let v = Double(rng.next()) / Double(UInt64.max)
+            let fx = size.width * (0.28 + 0.44 * CGFloat(u))
+            let fy = seaLine - size.height * (0.05 + 0.14 * CGFloat(v))
+                + sin(CGFloat(t * 0.6) + CGFloat(i) * 1.7) * 2.2
+            let pulse = 0.35 + 0.65 * abs(sin(CGFloat(t * 0.9) + Double(i) * 1.3))
+            ctx.drawLayer { layer in
+                layer.addFilter(.blur(radius: 3))
+                layer.fill(Circle().path(in: CGRect(x: fx - 3.5, y: fy - 3.5, width: 7, height: 7)),
+                           with: .color(Color(hex: 0xE8D06A).opacity(0.35 * pulse)))
+            }
+            ctx.fill(Circle().path(in: CGRect(x: fx - 1.4, y: fy - 1.4, width: 2.8, height: 2.8)),
+                     with: .color(Color(hex: 0xE8D06A).opacity(0.85 * pulse)))
         }
     }
 
@@ -370,5 +469,28 @@ struct IslandSceneView: View {
         sail.addLine(to: CGPoint(x: bx, y: by - 3))
         sail.closeSubpath()
         ctx.fill(sail, with: .color(Color.white.opacity(0.82)))
+    }
+}
+
+struct IslandNightPreview: View {
+    @EnvironmentObject private var store: IslandStore
+
+    var body: some View {
+        ZStack {
+            AuroraBackground()
+            VStack(alignment: .leading, spacing: 16) {
+                Text("夜色小岛")
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.textPrimary)
+                    .padding(.horizontal, 20)
+                IslandSceneView(state: IslandState.compute(entries: store.state.entries,
+                                                           stats: store.stats,
+                                                           hourOverride: 22),
+                                height: 320)
+                    .padding(.horizontal, 20)
+                Spacer()
+            }
+            .padding(.top, 24)
+        }
     }
 }

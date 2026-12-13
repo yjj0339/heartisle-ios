@@ -52,6 +52,10 @@ struct DemoRoot: View {
             ShareCardView()
         case .island:
             IslandDetailView()
+        case .islandnight:
+            IslandNightPreview()
+        case .backfill:
+            RetroComposeView(day: Calendar.current.date(byAdding: .day, value: -2, to: Date()) ?? Date())
         case .today:
             RootTabs(initialTab: 0)
         case .ocean:
