@@ -77,18 +77,23 @@ enum PatternEngine {
                 tagScores[tag, default: []].append(e.mood.score)
             }
         }
+        var tagObservations: [(Observation, Double)] = []
         for (tag, scores) in tagScores where scores.count >= 3 {
             let tagAvg = avg(scores)
             let diff = tagAvg - overallAvg
             if abs(diff) >= 0.5 {
-                let prefix = diff > 0 ? "✨ " : "🌧 "
                 let dir = diff > 0 ? "高" : "低"
-                scored.append((Observation(id: "tag_\(tag)",
-                                           icon: "tag",
-                                           title: "「\(tag)」陪你的时候",
-                                           text: "心情温度平均比全部记录\(dir) \(String(format: "%.1f", abs(diff)))"), abs(diff)))
+                tagObservations.append((Observation(id: "tag_\(tag)",
+                                                    icon: "tag",
+                                                    title: "「\(tag)」陪你的时候",
+                                                    text: "心情温度平均比全部记录\(dir) \(String(format: "%.1f", abs(diff)))"), abs(diff)))
             }
         }
+        let topTags = tagObservations.sorted {
+            if $0.1 != $1.1 { return $0.1 > $1.1 }
+            return $0.0.id < $1.0.id
+        }
+        scored.append(contentsOf: topTags.prefix(2))
 
         // Week trend
         let today = cal.startOfDay(for: Date())

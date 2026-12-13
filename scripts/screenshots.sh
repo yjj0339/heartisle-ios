@@ -16,8 +16,9 @@ mkdir -p "$OUT"
 
 for screen in today island ocean insights review settings recovery onboarding entry breathe sharecard; do
   xcrun simctl terminate "$UDID" com.heartisle.app >/dev/null 2>&1 || true
-  xcrun simctl launch "$UDID" com.heartisle.app -uiDemo 1 -screen "$screen" >/dev/null
-  sleep 6
+  sleep 1
+  xcrun simctl launch "$UDID" com.heartisle.app -uiDemo 1 -screen "$screen" || true
+  sleep 10
   xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/$screen.jpg"
   echo "已截图: $screen"
 done
