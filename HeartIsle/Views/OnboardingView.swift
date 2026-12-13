@@ -67,7 +67,7 @@ struct OnboardingView: View {
             HStack(spacing: 8) {
                 ForEach(0..<pages.count, id: \.self) { index in
                     Capsule()
-                        .fill(index == page ? Theme.mint : Color.white.opacity(0.2))
+                        .fill(index == page ? Theme.mint : Theme.ink.opacity(0.18))
                         .frame(width: index == page ? 22 : 7, height: 7)
                         .animation(.snappy(duration: 0.25), value: page)
                 }
@@ -79,8 +79,8 @@ struct OnboardingView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.cardStroke, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tileFill))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
             }
             Button {
                 advance()

@@ -9,6 +9,8 @@ enum DemoScreen: String {
     case recovery
     case onboarding
     case entry
+    case breathe
+    case sharecard
 }
 
 enum LaunchConfig {

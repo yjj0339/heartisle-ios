@@ -46,6 +46,10 @@ struct DemoRoot: View {
             } else {
                 RootTabs()
             }
+        case .breathe:
+            BreatheView()
+        case .sharecard:
+            ShareCardView()
         case .today:
             RootTabs(initialTab: 0)
         case .ocean:

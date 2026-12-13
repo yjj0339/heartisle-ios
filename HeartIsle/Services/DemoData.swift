@@ -6,6 +6,7 @@ enum DemoData {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         var entries: [MoodEntry] = []
+        var recentNotes: [Mood: String] = [:]
 
         for offset in stride(from: 109, through: 1, by: -1) {
             guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { continue }
@@ -17,7 +18,7 @@ enum DemoData {
                 let hour = Int.random(in: 8...22, using: &rng)
                 let minute = Int.random(in: 0...59, using: &rng)
                 let date = cal.date(byAdding: .minute, value: hour * 60 + minute, to: day) ?? day
-                entries.append(makeEntry(mood: mood, date: date, rng: &rng))
+                entries.append(makeEntry(mood: mood, date: date, rng: &rng, recent: &recentNotes))
             }
         }
 
@@ -48,9 +49,13 @@ enum DemoData {
         }
     }
 
-    private static func makeEntry(mood: Mood, date: Date, rng: inout SeededGenerator) -> MoodEntry {
+    private static func makeEntry(mood: Mood, date: Date, rng: inout SeededGenerator, recent: inout [Mood: String]) -> MoodEntry {
         let pool = notes(for: mood)
-        let note = pool[Int.random(in: 0..<pool.count, using: &rng)]
+        var note = pool[Int.random(in: 0..<pool.count, using: &rng)]
+        if note == recent[mood], pool.count > 1, let index = pool.firstIndex(of: note) {
+            note = pool[(index + 1) % pool.count]
+        }
+        recent[mood] = note
         let tagPool = tags(for: mood)
         var picked: [String] = []
         if let first = tagPool.randomElement(using: &rng) {

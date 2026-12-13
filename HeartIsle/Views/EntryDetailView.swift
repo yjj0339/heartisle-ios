@@ -157,11 +157,11 @@ struct EntryDetailView: View {
                             .padding(.vertical, 8)
                             .background(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(draftMood == mood ? mood.color.opacity(0.2) : Color.white.opacity(0.05))
+                                    .fill(draftMood == mood ? mood.color.opacity(0.28) : Theme.tileFill)
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .strokeBorder(draftMood == mood ? mood.color.opacity(0.8) : Theme.cardStroke, lineWidth: 1)
+                                    .strokeBorder(draftMood == mood ? mood.color.opacity(0.8) : Theme.tileStroke, lineWidth: 1)
                             )
                             .foregroundStyle(draftMood == mood ? mood.color : Theme.textSecondary)
                         }
@@ -185,8 +185,8 @@ struct EntryDetailView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .frame(minHeight: 120)
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.05)))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.cardStroke, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tileFill))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
             }
         }
     }

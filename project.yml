@@ -31,7 +31,7 @@ targets:
         CFBundleDisplayName: 心屿
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        UIUserInterfaceStyle: Dark
+        UIUserInterfaceStyle: Light
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:

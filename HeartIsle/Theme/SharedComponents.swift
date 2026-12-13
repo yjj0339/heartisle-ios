@@ -38,11 +38,11 @@ struct TagChip: View {
     var body: some View {
         Text(text)
             .font(.system(size: 13, weight: .medium, design: .rounded))
-            .foregroundStyle(isOn ? Color(hex: 0x081018) : Theme.textSecondary)
+            .foregroundStyle(isOn ? Theme.ink : Theme.textSecondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(Capsule().fill(isOn ? tint : Color.white.opacity(0.07)))
-            .overlay(Capsule().strokeBorder(isOn ? Color.clear : Theme.cardStroke, lineWidth: 1))
+            .background(Capsule().fill(isOn ? tint.opacity(0.32) : Theme.tileFill))
+            .overlay(Capsule().strokeBorder(isOn ? tint.opacity(0.6) : Theme.tileStroke, lineWidth: 1))
     }
 }
 
@@ -54,7 +54,7 @@ struct LevelDots: View {
         HStack(spacing: 4) {
             ForEach(1...5, id: \.self) { index in
                 Circle()
-                    .fill(index <= level ? tint : Color.white.opacity(0.16))
+                    .fill(index <= level ? tint : Theme.ink.opacity(0.14))
                     .frame(width: 6, height: 6)
             }
         }
@@ -77,10 +77,11 @@ struct MoodGlyph: View {
                 )
             Image(systemName: mood.symbol)
                 .font(.system(size: size * 0.42, weight: .semibold))
-                .foregroundStyle(Color(hex: 0x0B1026))
+                .foregroundStyle(Theme.ink.opacity(0.82))
         }
         .frame(width: size, height: size)
-        .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+        .overlay(Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 1.2))
+        .shadow(color: mood.color.opacity(0.22), radius: 6, y: 3)
     }
 }
 
@@ -139,8 +140,8 @@ struct StatPill: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.05)))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.cardStroke, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.tileFill))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
     }
 }
 
@@ -158,7 +159,7 @@ struct StreakBadge: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Capsule().fill(Color.white.opacity(0.06)))
-        .overlay(Capsule().strokeBorder(Theme.cardStroke, lineWidth: 1))
+        .background(Capsule().fill(Theme.tileFill))
+        .overlay(Capsule().strokeBorder(Theme.tileStroke, lineWidth: 1))
     }
 }

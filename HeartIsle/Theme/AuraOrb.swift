@@ -11,7 +11,7 @@ struct AuraOrb: View {
             let t = timeline.date.timeIntervalSinceReferenceDate
             ZStack {
                 Circle()
-                    .fill((palette.first ?? .white).opacity(0.18))
+                    .fill((palette.first ?? .white).opacity(0.3))
                     .frame(width: size * 1.3, height: size * 1.3)
                     .blur(radius: 38)
                 MeshGradient(
@@ -19,15 +19,15 @@ struct AuraOrb: View {
                     height: 3,
                     points: orbPoints(t),
                     colors: padded(palette),
-                    background: Color(hex: 0x0B1026),
+                    background: Color(hex: 0xFDFBF3),
                     smoothsColors: true
                 )
                 .frame(width: size, height: size)
                 .clipShape(Circle())
                 .overlay(
-                    Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                    Circle().strokeBorder(Color.white.opacity(0.65), lineWidth: 1.5)
                 )
-                .shadow(color: (palette.first ?? .white).opacity(0.35), radius: 32, y: 12)
+                .shadow(color: (palette.first ?? .white).opacity(0.45), radius: 34, y: 14)
                 SparkleOverlay(t: t)
                     .frame(width: size, height: size)
                     .clipShape(Circle())
@@ -39,7 +39,7 @@ struct AuraOrb: View {
     private func padded(_ colors: [Color]) -> [Color] {
         var out = colors
         while out.count < 9 {
-            out.append(colors.last ?? Color(hex: 0x0B1026))
+            out.append(colors.last ?? Color(hex: 0xFDFBF3))
         }
         return Array(out.prefix(9))
     }

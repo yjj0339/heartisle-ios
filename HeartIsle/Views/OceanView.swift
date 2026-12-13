@@ -158,7 +158,7 @@ struct StarMapBackdrop: View {
         Canvas { context, size in
             for star in Self.dust {
                 let rect = CGRect(x: star.x * size.width, y: star.y * size.height, width: 1.4, height: 1.4)
-                context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(0.35 * star.baseAlpha)))
+                context.fill(Path(ellipseIn: rect), with: .color(Theme.ink.opacity(0.16 * star.baseAlpha)))
             }
             var path = Path()
             var started = false
@@ -171,7 +171,7 @@ struct StarMapBackdrop: View {
                     started = true
                 }
             }
-            context.stroke(path, with: .color(.white.opacity(0.08)), lineWidth: 0.6)
+            context.stroke(path, with: .color(Theme.ink.opacity(0.1)), lineWidth: 0.6)
         }
     }
 
@@ -251,13 +251,13 @@ struct HeatCell: View {
             .frame(width: 16, height: 16)
             .overlay(
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .strokeBorder(isToday ? Color.white.opacity(0.7) : Color.white.opacity(0.05), lineWidth: 1)
+                    .strokeBorder(isToday ? Theme.ink.opacity(0.55) : Theme.ink.opacity(0.06), lineWidth: 1)
             )
     }
 
     private func fillColor(isFuture: Bool) -> Color {
         guard !isFuture, let summary = cell.summary else {
-            return Color.white.opacity(0.06)
+            return Theme.ink.opacity(0.07)
         }
         let opacity = 0.45 + 0.13 * Double(min(summary.entryCount, 4))
         return summary.dominantMood.color.opacity(min(1.0, opacity))

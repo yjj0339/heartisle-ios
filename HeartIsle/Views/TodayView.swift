@@ -11,6 +11,7 @@ struct TodayView: View {
     @State private var savePulse = 0
     @State private var detailEntry: MoodEntry?
     @State private var didPrefill = false
+    @State private var showBreathe = false
 
     private let tagPool = ["工作", "学习", "家人", "朋友", "运动", "天气", "美食", "夜晚", "独处", "散步"]
 
@@ -22,6 +23,7 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         header
                         hero
+                        breatheStrip
                         composeCard
                         todaySection
                     }
@@ -38,6 +40,9 @@ struct TodayView: View {
         }
         .sheet(item: $detailEntry) { entry in
             EntryDetailView(entryID: entry.id)
+        }
+        .sheet(isPresented: $showBreathe) {
+            BreatheView()
         }
         .sensoryFeedback(.selection, trigger: selectedMood)
         .sensoryFeedback(.success, trigger: savePulse)
@@ -100,6 +105,41 @@ struct TodayView: View {
 
     // MARK: - 记录卡片
 
+    private var breatheStrip: some View {
+        Button {
+            Haptics.impact()
+            showBreathe = true
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(Theme.mint.opacity(0.16))
+                    Image(systemName: "wind")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.mint)
+                }
+                .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("呼吸练习")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("一分钟，跟着光圈把心放慢")
+                        .font(.system(size: 11, design: .rounded))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary.opacity(0.7))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.tileFill))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var composeCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 16) {
@@ -126,13 +166,21 @@ struct TodayView: View {
                         .tint(activeMood.color)
                 }
                 VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text("今日一问 · \(DailyPrompt.prompt(for: Date()))")
+                            .lineLimit(1)
+                    }
+                    .font(.system(size: 11, design: .rounded))
+                    .foregroundStyle(Theme.textSecondary)
                     TextField("写一句话，留给今天…", text: $note, axis: .vertical)
                         .lineLimit(2...5)
                         .font(.system(size: 15, design: .rounded))
                         .foregroundStyle(Theme.textPrimary)
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.05)))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.cardStroke, lineWidth: 1))
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.tileFill))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
                         .onChange(of: note) { _, newValue in
                             if newValue.count > 200 {
                                 note = String(newValue.prefix(200))
@@ -253,11 +301,11 @@ struct MoodCell: View {
             .padding(.vertical, 12)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(selected ? mood.color.opacity(0.22) : Color.white.opacity(0.05))
+                    .fill(selected ? mood.color.opacity(0.3) : Theme.tileFill)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(selected ? mood.color.opacity(0.85) : Theme.cardStroke, lineWidth: 1)
+                    .strokeBorder(selected ? mood.color.opacity(0.85) : Theme.tileStroke, lineWidth: 1)
             )
             .foregroundStyle(selected ? mood.color : Theme.textSecondary)
         }
@@ -288,8 +336,8 @@ struct EntryRow: View {
                 LevelDots(level: entry.intensity, tint: entry.mood.color)
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.cardStroke, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.tileFill))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.tileStroke, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }

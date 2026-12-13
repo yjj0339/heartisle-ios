@@ -13,6 +13,7 @@ struct HeartIsleApp: App {
             RootView()
                 .environmentObject(store)
                 .tint(Theme.mint)
+                .preferredColorScheme(.light)
                 .environment(\.locale, Locale(identifier: "zh_Hans_CN"))
         }
     }

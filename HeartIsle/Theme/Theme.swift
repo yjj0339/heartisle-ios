@@ -1,18 +1,21 @@
 import SwiftUI
 
 enum Theme {
-    static let bg = Color(hex: 0x070A14)
-    static let bgSoft = Color(hex: 0x0B1026)
-    static let bgDeep = Color(hex: 0x04050A)
-    static let mint = Color(hex: 0x6BE3C6)
-    static let gold = Color(hex: 0xFFC46B)
-    static let pink = Color(hex: 0xFF7EB6)
-    static let violet = Color(hex: 0xB48CFF)
-    static let indigo = Color(hex: 0x6B7BD6)
-    static let slate = Color(hex: 0x8FA3C8)
-    static let textPrimary = Color(hex: 0xF2F5FF)
-    static let textSecondary = Color(hex: 0x9AA6C4)
-    static let cardStroke = Color.white.opacity(0.10)
+    static let bg = Color(hex: 0xEDF1F8)
+    static let bgSoft = Color(hex: 0xF8FAFD)
+    static let bgDeep = Color(hex: 0xE2E8F3)
+    static let mint = Color(hex: 0x1FB69B)
+    static let gold = Color(hex: 0xE0913A)
+    static let pink = Color(hex: 0xEE6BA2)
+    static let violet = Color(hex: 0x8A67E6)
+    static let indigo = Color(hex: 0x5668C0)
+    static let slate = Color(hex: 0x6E80A0)
+    static let textPrimary = Color(hex: 0x1C2537)
+    static let textSecondary = Color(hex: 0x5E6E88)
+    static let ink = Color(hex: 0x101A2E)
+    static let tileFill = Color.white.opacity(0.55)
+    static let tileStroke = Color(hex: 0x1C2537).opacity(0.07)
+    static let glassStroke = Color.white.opacity(0.65)
 }
 
 extension Color {

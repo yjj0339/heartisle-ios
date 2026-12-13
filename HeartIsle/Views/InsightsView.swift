@@ -6,6 +6,7 @@ struct InsightsView: View {
 
     @State private var insight: InsightResult?
     @State private var generating = false
+    @State private var showShareCard = false
 
     private var stats: MoodStats { store.stats }
 
@@ -33,16 +34,30 @@ struct InsightsView: View {
         .task {
             await generate()
         }
+        .sheet(isPresented: $showShareCard) {
+            ShareCardView()
+        }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("洞察")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(Theme.textPrimary)
-            Text("看见情绪的潮汐")
-                .font(.system(size: 12, design: .rounded))
-                .foregroundStyle(Theme.textSecondary)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("洞察")
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(Theme.textPrimary)
+                Text("看见情绪的潮汐")
+                    .font(.system(size: 12, design: .rounded))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            Spacer()
+            Button {
+                showShareCard = true
+                Haptics.impact()
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .buttonStyle(SoftIconButton())
+            .padding(.top, 8)
         }
         .padding(.top, 8)
     }
@@ -134,14 +149,14 @@ struct InsightsView: View {
                     .chartYScale(domain: 0.5...5.5)
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .day, count: 5)) { _ in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                            AxisGridLine().foregroundStyle(Theme.ink.opacity(0.07))
                             AxisValueLabel(format: .dateTime.month().day(), centered: false)
                                 .foregroundStyle(Theme.textSecondary)
                         }
                     }
                     .chartYAxis {
                         AxisMarks(values: [1, 2, 3, 4, 5]) { _ in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.05))
+                            AxisGridLine().foregroundStyle(Theme.ink.opacity(0.06))
                         }
                     }
                     .frame(height: 190)
@@ -221,8 +236,8 @@ struct InsightsView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
                             .frame(maxWidth: .infinity)
-                            .background(Capsule().fill(Color.white.opacity(0.06)))
-                            .overlay(Capsule().strokeBorder(Theme.cardStroke, lineWidth: 1))
+                            .background(Capsule().fill(Theme.tileFill))
+                            .overlay(Capsule().strokeBorder(Theme.tileStroke, lineWidth: 1))
                         }
                     }
                 }

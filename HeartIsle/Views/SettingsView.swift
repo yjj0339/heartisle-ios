@@ -56,7 +56,7 @@ struct SettingsView: View {
                 Spacer()
             }
             .padding(.vertical, 4)
-            .listRowBackground(Color.white.opacity(0.05))
+            .listRowBackground(Theme.tileFill)
 
             HStack {
                 TextField("给自己起个名字", text: $nameDraft)
@@ -69,7 +69,7 @@ struct SettingsView: View {
                 }
                 .foregroundStyle(Theme.mint)
             }
-            .listRowBackground(Color.white.opacity(0.05))
+            .listRowBackground(Theme.tileFill)
         } header: {
             Text("小岛主人")
         }
@@ -83,6 +83,7 @@ struct SettingsView: View {
             )) {
                 Label("每天提醒我", systemImage: "bell.badge")
             }
+            .listRowBackground(Theme.tileFill)
             DatePicker("提醒时间", selection: $reminderTime, displayedComponents: .hourAndMinute)
                 .disabled(!store.state.settings.reminderEnabled)
                 .onChange(of: reminderTime) { _, newValue in
@@ -93,6 +94,7 @@ struct SettingsView: View {
                     store.setReminder(enabled: true, hour: hour, minute: minute)
                     NotificationScheduler.scheduleDaily(hour: hour, minute: minute)
                 }
+                .listRowBackground(Theme.tileFill)
         } header: {
             Text("每日提醒")
         } footer: {
@@ -106,6 +108,7 @@ struct SettingsView: View {
                 ShareLink(item: exportURL) {
                     Label("导出全部记录", systemImage: "square.and.arrow.up")
                 }
+                .listRowBackground(Theme.tileFill)
             }
             Button {
                 store.createBackupNow()
@@ -113,6 +116,7 @@ struct SettingsView: View {
             } label: {
                 Label("立即备份一次", systemImage: "arrow.clockwise.icloud")
             }
+            .listRowBackground(Theme.tileFill)
             NavigationLink {
                 RecoveryView(embedded: true)
             } label: {
@@ -124,6 +128,7 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
+            .listRowBackground(Theme.tileFill)
         } header: {
             Text("数据安全")
         } footer: {
@@ -143,6 +148,7 @@ struct SettingsView: View {
                     .lineSpacing(3)
             }
             .padding(.vertical, 2)
+            .listRowBackground(Theme.tileFill)
         } header: {
             Text("智能")
         } footer: {
@@ -158,12 +164,14 @@ struct SettingsView: View {
                 Text(appVersionText)
                     .foregroundStyle(Theme.textSecondary)
             }
+            .listRowBackground(Theme.tileFill)
             HStack {
                 Text("名称")
                 Spacer()
                 Text("心屿 HeartIsle")
                     .foregroundStyle(Theme.textSecondary)
             }
+            .listRowBackground(Theme.tileFill)
         } header: {
             Text("关于")
         } footer: {

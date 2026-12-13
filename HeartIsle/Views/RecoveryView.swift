@@ -119,7 +119,7 @@ struct RecoveryView: View {
                         }
                         if backup.id != store.backups.prefix(12).last?.id {
                             Divider()
-                                .overlay(Color.white.opacity(0.06))
+                                .overlay(Theme.ink.opacity(0.08))
                         }
                     }
                 }

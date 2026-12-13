@@ -15,16 +15,16 @@ struct AuroraBackground: View {
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
-                    glow(color: Theme.mint, opacity: 0.16 * intensity, t: t, phase: 0, size: geo.size)
-                    glow(color: Theme.violet, opacity: 0.14 * intensity, t: t, phase: 2.1, size: geo.size)
-                    glow(color: Theme.indigo, opacity: 0.12 * intensity, t: t, phase: 4.2, size: geo.size)
-                    StarfieldCanvas(t: t)
-                        .opacity(0.9)
+                    glow(color: Theme.mint, opacity: 0.18 * intensity, t: t, phase: 0, size: geo.size)
+                    glow(color: Theme.pink, opacity: 0.13 * intensity, t: t, phase: 2.1, size: geo.size)
+                    glow(color: Theme.gold, opacity: 0.14 * intensity, t: t, phase: 4.2, size: geo.size)
+                    DustCanvas(t: t)
+                        .opacity(0.8)
                     RadialGradient(
-                        colors: [Color.clear, Color.black.opacity(0.55)],
-                        center: .center,
-                        startRadius: geo.size.width * 0.2,
-                        endRadius: geo.size.width * 0.8
+                        colors: [Color.white.opacity(0.42), Color.clear],
+                        center: .top,
+                        startRadius: 0,
+                        endRadius: geo.size.width * 0.9
                     )
                 }
             }
@@ -44,25 +44,25 @@ struct AuroraBackground: View {
         )
         .frame(width: size.width * 1.3, height: size.width * 1.3)
         .position(x: x, y: y)
-        .blur(radius: 36)
+        .blur(radius: 42)
     }
 }
 
-private struct StarfieldCanvas: View {
+private struct DustCanvas: View {
     let t: Double
 
-    private static let stars: [AuroraStar] = AuroraStar.makeStars(count: 110, seed: 77)
+    private static let dust: [AuroraStar] = AuroraStar.makeStars(count: 90, seed: 77)
 
     var body: some View {
         Canvas { context, size in
-            for star in Self.stars {
+            for star in Self.dust {
                 let x = star.x * size.width
                 let y = star.y * size.height
                 let twinkle = 0.5 + 0.5 * sin(t * star.speed + star.phase)
-                let alpha = star.baseAlpha * (0.35 + 0.65 * twinkle)
+                let alpha = star.baseAlpha * (0.3 + 0.5 * twinkle)
                 let rect = CGRect(x: x - star.radius, y: y - star.radius,
                                   width: star.radius * 2, height: star.radius * 2)
-                context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(alpha)))
+                context.fill(Path(ellipseIn: rect), with: .color(Theme.ink.opacity(alpha * 0.16)))
             }
         }
     }
