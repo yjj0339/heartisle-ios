@@ -18,8 +18,11 @@ for screen in today island ocean insights review settings recovery onboarding en
   xcrun simctl terminate "$UDID" com.heartisle.app >/dev/null 2>&1 || true
   sleep 1
   xcrun simctl launch "$UDID" com.heartisle.app -uiDemo 1 -screen "$screen" || true
-  sleep 10
+  sleep 12
+  xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/$screen-early.jpg" >/dev/null 2>&1 || true
+  sleep 6
   xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/$screen.jpg"
+  rm -f "$OUT/$screen-early.jpg"
   echo "已截图: $screen"
 done
 
