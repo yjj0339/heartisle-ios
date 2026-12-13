@@ -19,8 +19,8 @@ struct AuraOrb: View {
                     height: 3,
                     points: orbPoints(t),
                     colors: padded(palette),
-                    smoothsColors: true,
-                    background: Color(hex: 0x0B1026)
+                    background: Color(hex: 0x0B1026),
+                    smoothsColors: true
                 )
                 .frame(width: size, height: size)
                 .clipShape(Circle())
