@@ -23,7 +23,7 @@ struct OnboardingView: View {
              mood: .calm),
         Page(title: "只属于你，只留在本机",
              text: "没有账号，不上传云端。\n升级和备份，都是为了让记录不丢。",
-             mood: .violet)
+             mood: .anxious)
     ]
 
     var body: some View {

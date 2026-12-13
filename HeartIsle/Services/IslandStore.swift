@@ -220,7 +220,8 @@ final class IslandStore: ObservableObject {
         let parsed: [BackupInfo] = files.compactMap { url in
             guard url.lastPathComponent.hasPrefix("backup-"), url.pathExtension == "json" else { return nil }
             guard let meta = BackupMetadata.parse(url) else { return nil }
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey])
+            let size = values?.fileSize ?? 0
             let count = (try? Data(contentsOf: url))
                 .flatMap { try? AppJSON.decoder.decode(AppState.self, from: $0) }?
                 .entries.count
@@ -257,6 +258,9 @@ final class IslandStore: ObservableObject {
     func restore(from backup: BackupInfo) throws {
         let data = try Data(contentsOf: backup.url)
         var restored = try AppJSON.decoder.decode(AppState.self, from: data)
+        if case .recoveryNeeded = status, let damaged = try? Data(contentsOf: storeURL) {
+            writeSnapshot(kind: .rescue, rawData: damaged)
+        }
         writeSnapshot(kind: .restorepoint)
         restored.lastSavedAppVersion = appVersion
         state = restored

@@ -61,7 +61,7 @@ struct OceanView: View {
                 SectionHeader(title: "心情星图", subtitle: "点一颗星，看看那一天")
                 GeometryReader { geo in
                     ZStack {
-                        StarMapBackdrop(entries: displayedEntries, unit: stableUnit)
+                        StarMapBackdrop(entries: displayedEntries)
                         ForEach(displayedEntries) { entry in
                             Button {
                                 detailEntry = entry
@@ -126,17 +126,9 @@ struct OceanView: View {
         return base.suffix(140).map { $0 }
     }
 
-    private func stableUnit(_ id: UUID, salt: UInt64) -> Double {
-        var hash: UInt64 = 1469598103934665603 ^ salt
-        for byte in id.uuidString.utf8 {
-            hash = (hash ^ UInt64(byte)) &* 1099511628211
-        }
-        return Double(hash % 10_000) / 10_000.0
-    }
-
     private func position(for id: UUID, in size: CGSize) -> CGPoint {
-        CGPoint(x: (0.06 + 0.88 * stableUnit(id, 1)) * size.width,
-                y: (0.08 + 0.84 * stableUnit(id, 2)) * size.height)
+        CGPoint(x: (0.06 + 0.88 * isleUnit(id, 1)) * size.width,
+                y: (0.08 + 0.84 * isleUnit(id, 2)) * size.height)
     }
 }
 
@@ -159,7 +151,6 @@ struct StarDot: View {
 
 struct StarMapBackdrop: View {
     let entries: [MoodEntry]
-    let unit: (UUID, UInt64) -> Double
 
     private static let dust: [AuroraStar] = AuroraStar.makeStars(count: 70, seed: 1234)
 
@@ -185,8 +176,8 @@ struct StarMapBackdrop: View {
     }
 
     private func point(for id: UUID, in size: CGSize) -> CGPoint {
-        CGPoint(x: (0.06 + 0.88 * unit(id, 1)) * size.width,
-                y: (0.08 + 0.84 * unit(id, 2)) * size.height)
+        CGPoint(x: (0.06 + 0.88 * isleUnit(id, 1)) * size.width,
+                y: (0.08 + 0.84 * isleUnit(id, 2)) * size.height)
     }
 }
 
@@ -288,4 +279,12 @@ struct HeatmapLegend: View {
             }
         }
     }
+}
+
+private func isleUnit(_ id: UUID, _ salt: UInt64) -> Double {
+    var hash: UInt64 = 1469598103934665603 ^ salt
+    for byte in id.uuidString.utf8 {
+        hash = (hash ^ UInt64(byte)) &* 1099511628211
+    }
+    return Double(hash % 10_000) / 10_000.0
 }
