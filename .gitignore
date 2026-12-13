@@ -1,0 +1,12 @@
+.DS_Store
+*.xcodeproj
+xcuserdata/
+DerivedData/
+sim-build/
+device-build/
+build/
+Payload/
+out/
+screenshots/
+*.ipa
+HeartIsle/Info.plist

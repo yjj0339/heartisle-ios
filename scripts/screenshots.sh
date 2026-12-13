@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+
+UDID="${1:?usage: screenshots.sh <udid> <app-path> <out-dir>}"
+APP="${2:?missing app path}"
+OUT="${3:-screenshots}"
+
+xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || true
+xcrun simctl status_bar "$UDID" override \
+  --time "9:41" \
+  --dataNetwork wifi --wifiMode active --wifiBars 3 \
+  --cellularMode active --cellularBars 4 \
+  --batteryState charged --batteryLevel 100 || true
+xcrun simctl install "$UDID" "$APP"
+mkdir -p "$OUT"
+
+for screen in today ocean insights review settings recovery onboarding entry; do
+  xcrun simctl terminate "$UDID" com.heartisle.app >/dev/null 2>&1 || true
+  xcrun simctl launch "$UDID" com.heartisle.app -uiDemo 1 -screen "$screen" >/dev/null
+  sleep 6
+  xcrun simctl io "$UDID" screenshot "$OUT/$screen.png"
+  echo "已截图: $screen"
+done
+
+echo "全部截图完成"

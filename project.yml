@@ -1,0 +1,65 @@
+name: HeartIsle
+options:
+  bundleIdPrefix: com.heartisle
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+targets:
+  HeartIsle:
+    type: application
+    platform: iOS
+    sources:
+      - path: HeartIsle
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.heartisle.app
+        PRODUCT_NAME: HeartIsle
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: HeartIsle/Info.plist
+      properties:
+        CFBundleDisplayName: 心屿
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleDevelopmentRegion: zh_CN
+  HeartIsleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HeartIsleTests
+    dependencies:
+      - target: HeartIsle
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.heartisle.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/HeartIsle.app/HeartIsle"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  HeartIsle:
+    build:
+      targets:
+        HeartIsle: all
+        HeartIsleTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - HeartIsleTests

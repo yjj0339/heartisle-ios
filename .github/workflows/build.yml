@@ -1,0 +1,114 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 环境信息
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 读取版本号
+        id: ver
+        run: |
+          V=$(cat VERSION | tr -d '[:space:]')
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "MARKETING_VERSION=$V"
+          echo "BUILD_NUMBER=${{ github.run_number }}"
+
+      - name: 选择模拟器
+        id: sim
+        run: |
+          UDID=$(node scripts/pick_sim.mjs)
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "模拟器 UDID: $UDID"
+
+      - name: 启动模拟器
+        run: |
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate
+
+      - name: 构建模拟器版本
+        run: |
+          xcodebuild -project HeartIsle.xcodeproj -scheme HeartIsle -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath sim-build \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 单元测试
+        run: |
+          xcodebuild -project HeartIsle.xcodeproj -scheme HeartIsle -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath sim-build \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: 自动截图
+        run: |
+          bash scripts/screenshots.sh "${{ steps.sim.outputs.udid }}" \
+            "sim-build/Build/Products/Debug-iphonesimulator/HeartIsle.app" \
+            screenshots
+
+      - name: 构建无签名 IPA
+        run: |
+          xcodebuild -project HeartIsle.xcodeproj -scheme HeartIsle -configuration Release \
+            -sdk iphoneos -derivedDataPath device-build \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+          mkdir -p Payload out
+          cp -R "device-build/Build/Products/Release-iphoneos/HeartIsle.app" Payload/
+          zip -qry "out/HeartIsle-v${{ steps.ver.outputs.version }}-build${{ github.run_number }}-unsigned.ipa" Payload
+          ls -lh out
+
+      - name: 上传截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-v${{ steps.ver.outputs.version }}-b${{ github.run_number }}
+          path: screenshots
+          if-no-files-found: warn
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeartIsle-unsigned-ipa-v${{ steps.ver.outputs.version }}-b${{ github.run_number }}
+          path: out/*.ipa
+          if-no-files-found: error
+
+      - name: 构建总结
+        run: |
+          echo "## 心屿 HeartIsle 构建完成" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 版本：${{ steps.ver.outputs.version }}（构建 ${{ github.run_number }}）" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 安装包：Artifacts → HeartIsle-unsigned-ipa-v${{ steps.ver.outputs.version }}-b${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 界面截图：Artifacts → screenshots-v${{ steps.ver.outputs.version }}-b${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 安装方法：解压 IPA，用爱思助手签名安装即可；覆盖安装不会丢失数据。" >> "$GITHUB_STEP_SUMMARY"
